@@ -2,7 +2,11 @@
 
 An open-city driving game built for the browser. Cruise a low-poly coastal city, take timed delivery jobs, and explore a separate top-down arcade mode.
 
+See the [Architecture Overview](docs/ARCHITECTURE.md) for how the 2D and 3D modes work and how to add a mission.
+
 Built with JavaScript, Three.js, and HTML Canvas. No package installation, build step, or backend is required.
+
+![Third-person driving along the coastal highway at sunset](docs/screenshot-3d-drive.png)
 
 ![Third-person driving along the coastal highway at sunset](docs/screenshot-3d-drive.png)
 
