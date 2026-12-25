@@ -83,6 +83,13 @@ These systems are separate from the 3D mode. On-foot movement, car entry and exi
 | `Space` | Handbrake / drift | Handbrake |
 | `E` | Not used | Enter / exit a nearby car |
 | `M` | Not used | Mute / unmute |
+| Gamepad Start (button 9) | Start the game | Not used |
+| Left stick | Steer left / right | Not used |
+| Right trigger | Accelerate | Not used |
+| Left trigger | Brake / reverse | Not used |
+| Bottom face button (button 0) | Handbrake / drift | Not used |
+
+For the 3D drive, use a standard-mapped gamepad on localhost or HTTPS. Press Start with the page focused so the browser can detect the controller.
 
 On-screen touch controls are included for touch devices. In 3D mode they provide steering, acceleration, braking/reverse, and a **DRIFT** button. Mobile layouts and handling are still being improved; a keyboard is a useful starting point for testing.
 
@@ -113,7 +120,7 @@ Both modes use JavaScript ES modules. The 3D scene uses original low-poly geomet
 - Single-player, local browser sessions. No account system or multiplayer service.
 - Cash and mission progress are held in memory and reset when the page reloads.
 - The 3D mode is silent and does not yet include a pause menu or player-to-traffic collisions.
-- There is no automated test suite yet. Changes should be checked by playing the affected mode in a real browser.
+- Run the 3D input tests with `node --test tests/controls3d.test.mjs` (Node.js 22.7+). Also play the affected mode in a real browser.
 
 ## Troubleshooting
 

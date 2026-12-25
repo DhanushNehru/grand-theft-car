@@ -3,6 +3,7 @@
 // a helicopter overhead, delivery missions. Original geometry only.
 import * as THREE from '../vendor/three.module.js';
 import { rng } from './world.js';
+import { readControls } from './controls3d.js';
 
 const params = new URLSearchParams(location.search);
 const SHOT = params.get('shot');
@@ -209,6 +210,18 @@ const keymap = { w: 'up', arrowup: 'up', s: 'down', arrowdown: 'down', a: 'left'
 addEventListener('keydown', (e) => { const k = keymap[e.key.toLowerCase()]; if (k) { e.preventDefault(); keys[k] = 1; } });
 addEventListener('keyup', (e) => { const k = keymap[e.key.toLowerCase()]; if (k) keys[k] = 0; });
 
+let gamepadEnabled = !SHOT && !!navigator.getGamepads;
+function getPads() {
+  if (!gamepadEnabled) return;
+  try {
+    return navigator.getGamepads();
+  } catch (err) {
+    // Don't keep polling if the embedding page blocks the Gamepad API.
+    if (err.name !== 'SecurityError') throw err;
+    gamepadEnabled = false;
+  }
+}
+
 // On-screen touch controls (shown on coarse-pointer devices by CSS).
 {
   const touchUI = document.getElementById('touch');
@@ -253,18 +266,18 @@ function collideBuildings(c) {
 
 function update(dt) {
   state.time += dt;
+  const { throttle, steer, brake } = readControls(keys, getPads());
   // car physics (same arcade model as the 2D build, on the XZ plane)
-  if (keys.up) car.speed += 34 * dt * 0.45;
-  else if (keys.down) car.speed -= (car.speed > 0 ? 60 * 0.8 : 26 * 0.5) * dt;
+  if (throttle > 0) car.speed += 34 * dt * 0.45 * throttle;
+  else if (throttle < 0) car.speed += (car.speed > 0 ? 60 * 0.8 : 26 * 0.5) * dt * throttle;
   else car.speed -= car.speed * 1.4 * dt;
   car.speed = Math.max(-12, Math.min(34, car.speed));
-  const steer = (keys.right - keys.left);
   if (Math.abs(car.speed) > 1.5) {
     const grip = Math.min(1, Math.abs(car.speed) / 16);
-    car.angle -= steer * 1.5 * grip * dt * Math.sign(car.speed) * (keys.brake ? 1.8 : 1);
+    car.angle -= steer * 1.5 * grip * dt * Math.sign(car.speed) * (brake ? 1.8 : 1);
   }
-  if (keys.brake) car.speed -= car.speed * 0.9 * dt;
-  const gripT = keys.brake ? 2.4 : 9;
+  if (brake) car.speed -= car.speed * 0.9 * dt;
+  const gripT = brake ? 2.4 : 9;
   const tvx = Math.sin(car.angle) * car.speed, tvz = Math.cos(car.angle) * car.speed;
   car.vx += (tvx - car.vx) * Math.min(1, gripT * dt);
   car.vz += (tvz - car.vz) * Math.min(1, gripT * dt);
@@ -374,12 +387,26 @@ addEventListener('resize', () => {
 });
 
 function start() {
+  if (el['overlay'].classList.contains('hidden')) return;
   el['overlay'].classList.add('hidden');
   camera.position.set(car.x - Math.sin(car.angle) * 10.5, 4.4, car.z - Math.cos(car.angle) * 10.5);
   requestAnimationFrame((t) => { last = t; frame(t); });
 }
 
 document.getElementById('start-btn').addEventListener('click', start);
+
+// The driving loop only starts once the menu closes.
+function pollStart() {
+  if (el['overlay'].classList.contains('hidden')) return;
+  const pads = getPads();
+  if (!pads) return;
+  if (readControls(keys, pads).start) start();
+  else requestAnimationFrame(pollStart);
+}
+if (gamepadEnabled) {
+  pollStart();
+  document.getElementById('gamepad-hint').hidden = !gamepadEnabled;
+}
 
 // Headless/demo mode: skip menu, drive scripted frames, expose state.
 window.__g3 = { car, state, keys, update, render, camera };
