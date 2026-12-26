@@ -62,6 +62,13 @@ The main mode focuses on driving and deliveries: a low-poly city, coastal highwa
 
 Three delivery routes cycle through the city: **Beach Run**, **Skyline Dash**, and **Palm Circuit**.
 
+By default, the 3D game uses antialiasing and the device pixel ratio capped at 2.
+Append these options to the game URL and reload:
+
+- `?quality=low` sets the pixel ratio to 1 and disables antialiasing.
+- `?debug` shows the frame rate below the cash balance after the first second of driving.
+- `?quality=low&debug` enables both.
+
 ![A delivery beacon in the 3D coastal city](docs/screenshot-3d-mission.png)
 
 ### 2D arcade prototype

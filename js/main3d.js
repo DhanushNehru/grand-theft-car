@@ -5,6 +5,7 @@ import * as THREE from '../vendor/three.module.js';
 import { rng } from './world.js';
 
 const params = new URLSearchParams(location.search);
+const LOW_QUALITY = params.get('quality') === 'low';
 const SHOT = params.get('shot');
 const FAST = parseInt(params.get('fast') || '0', 10);
 
@@ -44,8 +45,8 @@ for (let z = -CITY_W / 2; z < CITY_W / 2; z += 26) {
 
 // ------------------------------------------------------------ three setup
 const app = document.getElementById('app');
-const renderer = new THREE.WebGLRenderer({ antialias: true });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+const renderer = new THREE.WebGLRenderer({ antialias: !LOW_QUALITY });
+renderer.setPixelRatio(LOW_QUALITY ? 1 : Math.min(devicePixelRatio, 2));
 renderer.setSize(innerWidth, innerHeight);
 app.appendChild(renderer.domElement);
 
@@ -358,12 +359,24 @@ function render() {
   blip(car.x, car.z, '#ffffff', 3.4);
 }
 
+const fps = params.has('debug') ? document.getElementById('fps') : null;
+let fpsStart, frames = 0;
 let last = performance.now();
 function frame(now) {
   const dt = Math.min(0.05, (now - last) / 1000);
   last = now;
   update(dt);
   render();
+  if (fps) {
+    fpsStart ??= now;
+    const elapsed = now - fpsStart;
+    if (elapsed >= 1000) {
+      fps.textContent = Math.round(frames * 1000 / elapsed) + ' FPS';
+      fpsStart = now;
+      frames = 0;
+    }
+    frames++;
+  }
   requestAnimationFrame(frame);
 }
 
