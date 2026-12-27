@@ -113,7 +113,17 @@ Both modes use JavaScript ES modules. The 3D scene uses original low-poly geomet
 - Single-player, local browser sessions. No account system or multiplayer service.
 - Cash and mission progress are held in memory and reset when the page reloads.
 - The 3D mode is silent and does not yet include a pause menu or player-to-traffic collisions.
-- There is no automated test suite yet. Changes should be checked by playing the affected mode in a real browser.
+- Automated tests cover the 2D world only. Check gameplay changes in the affected mode in a real browser.
+
+## Testing the 2D world
+
+From the repository root, run the seed, road layout and collision tests with Node.js 22.7+ (no packages required).
+
+```sh
+node --test tests/world.test.mjs
+```
+
+Playing either mode still requires only a browser and a static server.
 
 ## Troubleshooting
 
